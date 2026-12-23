@@ -36,6 +36,13 @@ vi.mock("./lib/api", () => ({
   compressMedia: vi.fn(),
   jobStatus: vi.fn(),
   getApiBase: () => "http://fake", // HomePage usa el server en el perfil
+  fetchStats: vi.fn(async () => ({
+    by_kind: {},
+    trash_count: 0,
+    total_size: 0,
+    top_tags: [],
+    months: [],
+  })),
   createCollection: vi.fn(),
 }));
 
@@ -139,5 +146,22 @@ describe("HomePage (biblioteca)", () => {
     await user.click(await screen.findByRole("button", { name: "Agregar a B-roll" }));
     await new Promise((r) => setTimeout(r, 50));
     expect(addCollectionItem).toHaveBeenCalledWith(7, ITEM.id);
+  });
+
+  it("estadísticas no dispara /media con kind inválido y el error se limpia al recargar", async () => {
+    const user = userEvent.setup({ delay: null });
+    listMedia.mockRejectedValueOnce(new Error("kind inválido"));
+    render(<HomePage user={USER} onChange={() => {}} onLogout={() => {}} />);
+    // el primer load falla → el error queda visible en la biblioteca
+    expect(await screen.findByText(/kind inválido/)).toBeTruthy();
+    // a Estadísticas: no debe haberse llamado /media con kind (antes: kind="stats" → 422)
+    await user.click(await screen.findByRole("button", { name: /Estadísticas/ }));
+    await new Promise((r) => setTimeout(r, 60));
+    const calls = listMedia.mock.calls as unknown as Array<[unknown]>;
+    expect(calls.every((c) => (c[0] as { kind?: string }).kind === undefined)).toBe(true);
+    // de vuelta a Todos: recarga exitosa → el error ya no está en pantalla
+    await user.click(await screen.findByRole("button", { name: /Todos/ }));
+    expect(await screen.findByText("Intro logo")).toBeTruthy();
+    expect(screen.queryByText(/kind inválido/)).toBeNull();
   });
 });

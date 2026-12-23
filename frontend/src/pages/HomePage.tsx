@@ -296,9 +296,9 @@ export default function HomePage({
       order,
       direction,
       min_rating: minRating ? 3 : null,
-      kind: (nav === "all" || nav === "trash" || nav === "collections" ? undefined : nav) as
-        | MediaKind
-        | undefined,
+      kind: (nav === "all" || nav === "trash" || nav === "collections" || nav === "stats"
+        ? undefined
+        : nav) as MediaKind | undefined,
     }),
     [debouncedQ, activeTag, scope, order, direction, nav, minRating],
   );
@@ -315,6 +315,7 @@ export default function HomePage({
       } else {
         res = await listMedia({ ...queryBase, trash: inTrash, limit: PAGE_SIZE, offset });
       }
+      setListError(""); // una carga exitosa limpia el error anterior (si no, queda pegado)
       setItems((prev) => (replace ? res.items : [...prev, ...res.items]));
       setTotal(res.total);
     },
@@ -338,6 +339,7 @@ export default function HomePage({
   }, []);
 
   useEffect(() => {
+    if (nav === "stats") return; // la vista de stats no lista recursos: no disparar /media
     setLoading(true);
     loadItems(0, true)
       .catch((err: unknown) => setListError(err instanceof Error ? err.message : "Error al cargar"))
