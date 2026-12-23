@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Clapperboard, Eye, EyeOff, Lock, Users, Upload } from "lucide-react";
 import { getApiBase, setApiBase } from "../lib/api";
 import {
   forgotPassword,
@@ -93,7 +94,7 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: User) => 
     <div className="auth-wrap">
       {/* Panel de marca: solo se enseña con sitio de sobra */}
       <section className="auth-hero" aria-hidden>
-        <span className="auth-hero-stripes">▮▮▮</span>
+        <span className="brand-mark" aria-hidden><Clapperboard /></span>
         <h1>
           Biblioteca <b>MM</b>
         </h1>
@@ -101,9 +102,9 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: User) => 
           Tu sala de edición en la nube: audio, imágenes y vídeo con equipo.
         </p>
         <ul className="auth-hero-list">
-          <li>🎞 Sube, recorta y depura duplicados sin salir de casa</li>
-          <li>👥 Crea equipos y comparte tus recursos con ellos</li>
-          <li>🔒 Tu biblioteca es privada por defecto</li>
+          <li><Upload width={15} height={15} strokeWidth={1.5} aria-hidden /> Sube, recorta y depura duplicados sin salir de casa</li>
+          <li><Users width={15} height={15} strokeWidth={1.5} aria-hidden /> Crea equipos y comparte tus recursos con ellos</li>
+          <li><Lock width={15} height={15} strokeWidth={1.5} aria-hidden /> Tu biblioteca es privada por defecto</li>
         </ul>
       </section>
 
@@ -134,7 +135,7 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: User) => 
           </button>
         </div>
 
-        {!registrationOpen && <p className="sub tiny-note">🔒 El registro está cerrado por el administrador.</p>}
+        {!registrationOpen && <p className="sub tiny-note">El registro está cerrado por el administrador.</p>}
 
         <form onSubmit={handleSubmit}>
           {mode === "register" && (
@@ -175,7 +176,7 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: User) => 
                 aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                 onClick={() => setShowPassword((v) => !v)}
               >
-                {showPassword ? "🙈" : "👁"}
+                {showPassword ? <EyeOff width={16} height={16} strokeWidth={1.5} aria-hidden /> : <Eye width={16} height={16} strokeWidth={1.5} aria-hidden />}
               </button>
             </span>
           )}
@@ -219,7 +220,7 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: User) => 
             primer login, sin recompilar. Se guarda en localStorage (api_base). */}
         {serverOpen ? (
           <div className="detail-section">
-            <p className="snav-label">🌐 Servidor (backend)</p>
+            <p className="snav-label">Servidor (backend)</p>
             <input
               aria-label="Dirección del servidor"
               placeholder="http://192.168.1.10:8000"

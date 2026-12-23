@@ -21,7 +21,7 @@ export default function PublicCollectionPage({ token }: { token: string }) {
       {error && <p className="error">{error}</p>}
       {data && (
         <>
-          {data.is_project && <p className="sub">🎬 Proyecto de edición · lista de material</p>}
+          {data.is_project && <p className="sub">Proyecto de edición · lista de material</p>}
           <p className="sub">
             {data.items.length} recurso(s) compartidos · solo lectura · enlace del propietario
           </p>
@@ -33,7 +33,7 @@ export default function PublicCollectionPage({ token }: { token: string }) {
                     <img src={publicMediaUrl(item.id, token, "thumb")} alt={item.title} />
                   ) : (
                     <span className="media-icon" role="img">
-                      {item.kind === "audio" ? "🎵" : item.kind === "video" ? "🎬" : "🖼"}
+                      {item.kind === "audio" ? "Audio" : item.kind === "video" ? "Vídeo" : "Imagen"}
                     </span>
                   )}
                 </button>
@@ -54,7 +54,7 @@ export default function PublicCollectionPage({ token }: { token: string }) {
                     aria-label={`Descargar ${item.title}`}
                     title="Descargar"
                   >
-                    ⬇
+                    Descargar
                   </a>
                 </div>
               </article>

@@ -1,5 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  AudioLines,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  FolderPlus,
+  Image as ImageIcon,
+  Lock,
+  Minimize2,
+  Pencil,
+  RefreshCw,
+  Scissors,
+  Users,
+  X,
+} from "lucide-react";
+import {
   compressMedia,
   extractAudio,
   jobStatus,
@@ -215,7 +230,7 @@ export default function DetailPanel({
     setNotice("");
     try {
       await compressMedia(cur.id); // 202: encola y responde, no espera ffmpeg
-      setNotice("🗜 Compresión en background… te avisamos cuando termine.");
+      setNotice("Compresión en background… te avisamos cuando termine.");
       onCompressQueued?.(cur.id);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al comprimir");
@@ -233,7 +248,7 @@ export default function DetailPanel({
       setNotice(
         frags.length === 0
           ? "Solo se detectó sonido continuo: nada que separar."
-          : `✂ ${frags.length} parte(s) creadas por silencios.`,
+          : `${frags.length} parte(s) creadas por silencios.`,
       );
       onSplitCreated?.(frags);
     } catch (err) {
@@ -292,20 +307,20 @@ export default function DetailPanel({
               />
             ) : (
               <h2 onClick={() => setRenaming(true)} title="Clic para renombrar">
-                {cur.title} <span className="edit-ico">✏️</span>
+                {cur.title} <Pencil className="edit-ico" width={12} height={12} strokeWidth={1.5} aria-hidden />
               </h2>
             )}
-            <button className="ghost x" onClick={onClose} aria-label="Cerrar detalle">✕</button>
+            <button className="ghost icon-only" onClick={onClose} aria-label="Cerrar detalle"><X width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
           </div>
           <p className="detail-id">{cur.mime} · {cur.kind}</p>
 
           <div className="detail-actions">
             <a className="ghost action-dl" href={mediaUrl(cur.id, "file")} download={cur.filename} aria-label="Descargar">
-              ⬇ Descargar
+              <Download width={15} height={15} strokeWidth={1.5} aria-hidden /> Descargar
             </a>
             {cur.kind === "video" && (
               <button className="ghost" onClick={doExtractAudio} disabled={extracting} title="Extrae la pista de audio como mp3 nuevo (para tu flujo SFX)">
-                {extracting ? "Extrayendo…" : "🎧 Extraer audio"}
+                {extracting ? "Extrayendo…" : <><AudioLines width={15} height={15} strokeWidth={1.5} aria-hidden /> Extraer audio</>}
               </button>
             )}
             {(cur.kind === "video" || cur.kind === "image") && (
@@ -315,7 +330,7 @@ export default function DetailPanel({
                 disabled={compressing}
                 title="Optimiza el original en background (video: H.264+a escala máx; imagen: JPEG/WebP). Se reemplaza solo si pesa menos."
               >
-                {compressing ? "En cola…" : "🗜 Comprimir"}
+                {compressing ? "En cola…" : <><Minimize2 width={15} height={15} strokeWidth={1.5} aria-hidden /> Comprimir</>}
               </button>
             )}
             <button
@@ -332,9 +347,9 @@ export default function DetailPanel({
               }}
               title="Regenera miniatura/frame/waveform según el tipo (para recursos que quedaron sin thumb)"
             >
-              ♻ Miniatura
+              <RefreshCw width={15} height={15} strokeWidth={1.5} aria-hidden /> Miniatura
             </button>
-            <button className="ghost" onClick={() => onAddToCollectionPicker(cur)}>＋ Colección</button>
+            <button className="ghost" onClick={() => onAddToCollectionPicker(cur)}><FolderPlus width={15} height={15} strokeWidth={1.5} aria-hidden /> Colección</button>
             {cur.deleted ? (
               <span className="chip danger-static">En papelera</span>
             ) : null}
@@ -349,7 +364,7 @@ export default function DetailPanel({
                 onClick={() => removeTag(t)}
                 aria-label={`Quitar tag ${t}`}
               >
-                {t} ✕
+                {t} <X width={11} height={11} strokeWidth={1.5} aria-hidden />
               </button>
             ))}
             <input
@@ -383,7 +398,7 @@ export default function DetailPanel({
                     onClick={() => void patch({ visibility: cur.visibility === "team" ? "private" : "team" })}
                     title="Clic para alternar privado/equipo"
                   >
-                    {cur.visibility === "team" ? "👥 Del equipo" : "🔒 Privada"}
+                    {cur.visibility === "team" ? <><Users width={12} height={12} strokeWidth={1.5} aria-hidden /> Del equipo</> : <><Lock width={12} height={12} strokeWidth={1.5} aria-hidden /> Privada</>}
                   </button>
                   {cur.visibility === "team" && teams.length > 0 && (
                     <select
@@ -417,14 +432,14 @@ export default function DetailPanel({
             <p className="snav-label">PROPIEDADES</p>
             <dl className="info-rows">
               <div>
-                <dt>📹 Cámara</dt>
+                <dt>Cámara</dt>
                 <dd>
                   {cur.meta?.camera ? cur.meta.camera : <span className="muted">No definido</span>}
                   <button className="link tiny" onClick={askCamara}>edit</button>
                 </dd>
               </div>
               <div>
-                <dt>🎬 Proyecto</dt>
+                <dt>Proyecto</dt>
                 <dd>
                   {cur.meta?.proyecto ? cur.meta.proyecto : <span className="muted">No definido</span>}
                   <button className="link tiny" onClick={askProyecto}>edit</button>
@@ -437,7 +452,7 @@ export default function DetailPanel({
           {notice && <p className="sub">{notice}</p>}
           {jobActive && !notice && (
             <p className="sub">
-              🗜 Comprimiendo este recurso en background… te avisamos al terminar.
+              Comprimiendo este recurso en background… te avisamos al terminar.
             </p>
           )}
         </div>
@@ -459,10 +474,10 @@ export default function DetailPanel({
             {onNavigate && (
               <>
                 <button className="detail-nav prev" onClick={() => onNavigate(-1)} aria-label="Recurso anterior" title="Recurso anterior">
-                  ‹
+                  <ChevronLeft aria-hidden />
                 </button>
                 <button className="detail-nav next" onClick={() => onNavigate(1)} aria-label="Recurso siguiente" title="Recurso siguiente">
-                  ›
+                  <ChevronRight aria-hidden />
                 </button>
               </>
             )}
@@ -476,7 +491,7 @@ export default function DetailPanel({
               download={cur.filename}
               aria-label="Descargar archivo"
             >
-              <span className="dl-ico" aria-hidden>⬇</span>
+              <span className="dl-ico" aria-hidden><Download /></span>
               <span className="dl-texts">
                 <span className="dl-t">Descargar</span>
                 <span className="dl-s">{cur.filename} · {fmtSize(cur.size)}</span>
@@ -509,11 +524,11 @@ export default function DetailPanel({
                 onClick={cutSegment}
                 title="Crea un recurso nuevo con ese fragmento"
               >
-                {trimBusy ? "Cortando…" : "✂ Cortar In→Out"}
+                {trimBusy ? "Cortando…" : <><Scissors width={12} height={12} strokeWidth={1.5} aria-hidden /> Cortar In→Out</>}
               </button>
               {cur.kind === "video" && (
                 <button className="chip" onClick={useThisFrame} title="Usar este frame como poster">
-                  🖼 Este frame
+                  <ImageIcon width={12} height={12} strokeWidth={1.5} aria-hidden /> Este frame
                 </button>
               )}
               {cur.kind === "audio" && (
@@ -523,7 +538,7 @@ export default function DetailPanel({
                   onClick={doSplit}
                   title="Detecta los silencios y crea un recurso por cada trozo de sonido"
                 >
-                  {splitting ? "Separando…" : "✂ Separar por silencios"}
+                  {splitting ? "Separando…" : <><Scissors width={12} height={12} strokeWidth={1.5} aria-hidden /> Separar por silencios</>}
                 </button>
               )}
             </div>

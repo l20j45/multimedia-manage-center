@@ -97,7 +97,7 @@ export default function TeamsPanel({ me, onClose }: { me: User; onClose: () => v
 
   return (
     <main className="card admin-card" onClick={(e) => e.stopPropagation()}>
-      <h2>👥 Equipos</h2>
+      <h2>Equipos</h2>
       <p className="sub">
         Crea equipos y comparte tus recursos con ellos (los subidos con visibilidad
         «equipo» se ven solo entre compañeros de equipo).
@@ -120,7 +120,7 @@ export default function TeamsPanel({ me, onClose }: { me: User; onClose: () => v
       {error && <p className="error">{error}</p>}
 
       {teams.length === 0 && !openTeam && (
-        <p className="sub">Aún no perteneces a ningún equipo. Crea el primero arriba 👆</p>
+        <p className="sub">Aún no perteneces a ningún equipo. Crea el primero arriba.</p>
       )}
 
       <div className="admin-user-list">

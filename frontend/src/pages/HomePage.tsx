@@ -1,5 +1,35 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowRight,
+  Check,
+  CircleUser,
+  Clapperboard,
+  Copy,
+  Download,
+  Film,
+  Flame,
+  FolderOpen,
+  FolderPlus,
+  Image,
+  Keyboard,
+  Library,
+  Link2,
+  Menu,
+  Minus,
+  Music,
+  PanelLeft,
+  Pencil,
+  Plus,
+  Shield,
+  Star,
+  Trash2,
+  Undo2,
+  Upload,
+  Users,
+  X,
+  BarChart3,
+} from "lucide-react";
+import {
   addCollectionItem,
   bulkMedia,
   createCollection,
@@ -45,17 +75,26 @@ import TeamsPanel from "./TeamsPanel";
 
 type NavKey = "all" | MediaKind | "trash" | "collections" | "stats";
 
-const NAV_MAIN: { key: NavKey; label: string; icon: string }[] = [
-  { key: "all", label: "Todos", icon: "🗂" },
-  { key: "audio", label: "Audio", icon: "🎵" },
-  { key: "image", label: "Imágenes", icon: "🖼" },
-  { key: "video", label: "Vídeos", icon: "🎬" },
-  { key: "collections", label: "Colecciones", icon: "📚" },
-  { key: "stats", label: "Stats", icon: "📊" },
-  { key: "trash", label: "Papelera", icon: "🗑" },
+const ICON_PROPS = { width: 16, height: 16, strokeWidth: 1.5, "aria-hidden": true } as const;
+
+const NAV_MAIN: { key: NavKey; label: string; icon: React.ReactNode }[] = [
+  { key: "all", label: "Todos", icon: <Library {...ICON_PROPS} /> },
+  { key: "audio", label: "Audio", icon: <Music {...ICON_PROPS} /> },
+  { key: "image", label: "Imágenes", icon: <Image {...ICON_PROPS} /> },
+  { key: "video", label: "Vídeos", icon: <Film {...ICON_PROPS} /> },
+  { key: "collections", label: "Colecciones", icon: <FolderOpen {...ICON_PROPS} /> },
+  { key: "stats", label: "Estadísticas", icon: <BarChart3 {...ICON_PROPS} /> },
+  { key: "trash", label: "Papelera", icon: <Trash2 {...ICON_PROPS} /> },
 ];
 
-const KIND_ICON: Record<MediaKind, string> = { audio: "🎵", image: "🖼", video: "🎬" };
+function KindIcon({ kind }: { kind: MediaKind }) {
+  const map = {
+    audio: <Music {...ICON_PROPS} />,
+    image: <Image {...ICON_PROPS} />,
+    video: <Film {...ICON_PROPS} />,
+  };
+  return <span className="media-icon" role="img">{map[kind]}</span>;
+}
 const PAGE_SIZE = 30;
 
 function fmtSize(bytes: number): string {
@@ -150,16 +189,16 @@ export default function HomePage({
             setCompressJobs((prev) => prev.filter((id) => id !== itemId));
             toast(
               st.new_size !== null && st.old_size !== null && st.new_size < st.old_size
-                ? `🗜 compresión lista: ${fmtSize(st.old_size)} → ${fmtSize(st.new_size)}`
-                : "🗜 compresión lista (el original ya era compacto — sin cambios)",
+                ? `Compresión lista: ${fmtSize(st.old_size)} → ${fmtSize(st.new_size)}`
+                : "Compresión lista (el original ya era compacto — sin cambios)",
             );
             await loadItems(0, true);
           } else if (st.status === "failed" || st.status === "lost") {
             setCompressJobs((prev) => prev.filter((id) => id !== itemId));
             toast(
               st.status === "lost"
-                ? "⚠ compresión interrumpida por un reinicio — re-inténtala con 🗜 Comprimir"
-                : `⚠ compresión falló: ${st.error ?? "error desconocido"}`,
+                ? "Compresión interrumpida por un reinicio — re-inténtala con Comprimir"
+                : `Compresión falló: ${st.error ?? "error desconocido"}`,
             );
           }
         } catch {
@@ -229,7 +268,7 @@ export default function HomePage({
       const stored = setApiBase(apiBase);
       setApiBaseState(stored);
       setApiSaved(true);
-      toast(`🌐 servidor: ${stored}`);
+      toast(`Servidor: ${stored}`);
       window.setTimeout(() => window.location.reload(), 900); // reconectar
     } catch (err) {
       setProfileError(err instanceof Error ? err.message : "URL inválida");
@@ -512,9 +551,9 @@ export default function HomePage({
         });
         if (up.compress_job_id) trackJob(up.id);
         if (up.duplicate_of) {
-          toast(`⚠ mismo contenido que «${up.duplicate_of.title}» — mira la sección de duplicados`);
+          toast(`Mismo contenido que «${up.duplicate_of.title}» — mira la sección de duplicados`);
         } else if (up.similar_of) {
-          toast(`👁 muy parecido a «${up.similar_of.title}» — revisa la sección de duplicados`);
+          toast(`Muy parecido a «${up.similar_of.title}» — revisa la sección de duplicados`);
         }
         await postUploadRefresh();
         getAutotagSuggestions(up.id)
@@ -541,8 +580,8 @@ export default function HomePage({
           (failed === 0
             ? `${done} archivo(s) subidos`
             : `${done} subidos · ${failed} fallidos`)
-            + (dups > 0 ? ` · ⚠ ${dups} duplicado(s)` : "")
-            + (sims > 0 ? ` · 👁 ${sims} muy parecido(s)` : ""),
+            + (dups > 0 ? ` · ${dups} duplicado(s)` : "")
+            + (sims > 0 ? ` · ${sims} muy parecido(s)` : ""),
         );
         await postUploadRefresh();
       }
@@ -575,8 +614,8 @@ export default function HomePage({
       (failed === 0
         ? `${done} archivo(s) subidos`
         : `${done} subidos · ${failed} fallidos`)
-        + (dups > 0 ? ` · ⚠ ${dups} duplicado(s)` : "")
-        + (sims > 0 ? ` · 👁 ${sims} muy parecido(s)` : ""),
+        + (dups > 0 ? ` · ${dups} duplicado(s)` : "")
+        + (sims > 0 ? ` · ${sims} muy parecido(s)` : ""),
     );
     await postUploadRefresh();
   }
@@ -589,14 +628,14 @@ export default function HomePage({
       if (sha) {
         const dup = await findByHash(sha);
         if (dup) {
-          toast(`📋 ya lo tenías: «${dup.title}» — abre el detalle (no duplicado)`);
+          toast(`Ya lo tenías: «${dup.title}» — abre el detalle (no duplicado)`);
           setDetail(dup);
           return;
         }
       }
       const up = await uploadMedia(f, f.name.replace(/\.[^.]+$/, ""), "", undefined, { visibility });
       if (up.compress_job_id) trackJob(up.id);
-      toast(`📋 pegado y subido: ${f.name}`);
+      toast(`Pegado y subido: ${f.name}`);
       await Promise.all([loadItems(0, true), loadTags(), loadCollections()]);
       getAutotagSuggestions(up.id)
         .then((r) => {
@@ -612,7 +651,7 @@ export default function HomePage({
         })
         .catch(() => {});
     } catch (err) {
-      toast(err instanceof Error ? `⚠ ${err.message}` : "⚠ Error al pegar");
+      toast(err instanceof Error ? err.message : "Error al pegar");
     }
   }
 
@@ -674,12 +713,12 @@ export default function HomePage({
         extra.pattern = renamePattern.trim();
       }
       const res = await bulkMedia([...selectedIds], action, extra);
-      toast(`✔ ${res.done} procesado(s).`);
+      toast(`${res.done} procesado(s)`);
       setSelectedIds(new Set());
       setBulkTagsText("");
       await Promise.all([loadItems(0, true), loadTags(), loadCollections()]);
     } catch (err) {
-      toast(err instanceof Error ? `⚠ ${err.message}` : "⚠ Error en la operación en lote");
+      toast(err instanceof Error ? err.message : "Error en la operación en lote");
     } finally {
       setBulkBusy(false);
     }
@@ -714,7 +753,7 @@ export default function HomePage({
     setColError("");
     try {
       await revokeShare(col.id);
-      toast(`🚫 enlace de "${col.name}" revocado`);
+      toast(`Enlace de "${col.name}" revocado`);
     } catch (err) {
       setColError(err instanceof Error ? err.message : "Error al revocar el enlace");
     }
@@ -889,8 +928,8 @@ export default function HomePage({
       <div className="nav-backdrop" onClick={() => setMenuOpen(false)} aria-hidden />
       <aside className={`sidebar${menuOpen ? " open" : ""}`}>
         <div className="brand">
-          <span className="brand-stripes" aria-hidden>
-            ▮▮▮
+          <span className="brand-mark" aria-hidden>
+            <Clapperboard />
           </span>
           <span>Biblioteca <b>MM</b></span>
           <button
@@ -899,7 +938,7 @@ export default function HomePage({
             aria-label="Cerrar menú"
             title="Cerrar menú"
           >
-            ✕
+            <X width={15} height={15} strokeWidth={1.5} aria-hidden />
           </button>
         </div>
 
@@ -929,7 +968,7 @@ export default function HomePage({
               setMenuOpen(false);
             }}
           >
-            ★ Favoritos
+            <Star {...ICON_PROPS} width={15} height={15} /> Favoritos
           </button>
           <button
             className={`snav-item${scope === "team" ? " active" : ""}`}
@@ -939,7 +978,7 @@ export default function HomePage({
             }}
             title="Biblioteca propia + recursos del equipo"
           >
-            👥 Del equipo
+            <Users {...ICON_PROPS} width={15} height={15} /> Del equipo
           </button>
         </div>
 
@@ -956,7 +995,7 @@ export default function HomePage({
                 setMenuOpen(false);
               }}
             >
-              {c.is_project ? "🎬" : "📚"} {c.name}
+              {c.is_project ? <Clapperboard {...ICON_PROPS} width={15} height={15} /> : <FolderOpen {...ICON_PROPS} width={15} height={15} />} {c.name}
               <span className="chip-count">{c.item_count}</span>
             </button>
           ))}
@@ -971,7 +1010,7 @@ export default function HomePage({
               setMenuOpen(false);
             }}
           >
-            👥 Equipos
+            <Users {...ICON_PROPS} width={15} height={15} /> Equipos
           </button>
           {user.is_admin && (
             <button
@@ -981,7 +1020,7 @@ export default function HomePage({
                 setMenuOpen(false);
               }}
             >
-              🛡Administración
+              <Shield {...ICON_PROPS} width={15} height={15} />Administración
             </button>
           )}
         </div>
@@ -994,7 +1033,7 @@ export default function HomePage({
               setMenuOpen(false);
             }}
           >
-            ⌨️ Atajos
+            <Keyboard {...ICON_PROPS} width={15} height={15} /> Atajos
           </button>
           <button
             className="snav-item"
@@ -1003,7 +1042,7 @@ export default function HomePage({
               setMenuOpen(false);
             }}
           >
-            👯 Duplicados
+            <Copy {...ICON_PROPS} width={15} height={15} /> Duplicados
           </button>
           <button
             className="snav-item"
@@ -1012,7 +1051,7 @@ export default function HomePage({
               setMenuOpen(false);
             }}
           >
-            👤 {user.name || "Perfil"}
+            <CircleUser {...ICON_PROPS} width={15} height={15} /> {user.name || "Perfil"}
             {user.is_admin && (
               <span className="chip chip-admin" aria-label="Super admin">
                 admin
@@ -1031,7 +1070,7 @@ export default function HomePage({
             aria-label="Abrir menú"
             title="Abrir menú"
           >
-            ☰
+            <Menu width={18} height={18} strokeWidth={1.5} aria-hidden />
           </button>
           <button
             className="icon-btn collapse-btn"
@@ -1039,19 +1078,19 @@ export default function HomePage({
             aria-label={sideHidden ? "Mostrar menú" : "Ocultar menú"}
             title={sideHidden ? "Mostrar menú" : "Ocultar menú"}
           >
-            {sideHidden ? "»" : "«"}
+            <PanelLeft width={18} height={18} strokeWidth={1.5} aria-hidden />
           </button>
           <input
             className="search"
             ref={searchInput}
-            placeholder="Búsqueda rápida...   ( / )"
+            placeholder="Buscar"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Buscar"
           />
-          <button className="primary" onClick={() => setUploadOpen(true)} title="Importar recurso">
-            <span className="btn-ico" aria-hidden>⇪</span>
-            <span className="btn-text">Importar recurso</span>
+          <button className="primary create" onClick={() => setUploadOpen(true)} title="Importar recurso">
+            <span className="btn-ico" aria-hidden><Upload /></span>
+            <span className="btn-text">Importar</span>
           </button>
         </div>
 
@@ -1076,7 +1115,7 @@ export default function HomePage({
                 <option value="size:asc">Ligeros primero</option>
                 <option value="duration:desc">Más largos</option>
                 <option value="duration:asc">Más cortos</option>
-                <option value="rating:desc">★ Mejor valorados</option>
+                <option value="rating:desc">Mejor valorados</option>
               </select>
               <select
                 aria-label="Alcance"
@@ -1099,7 +1138,7 @@ export default function HomePage({
                   <option value="">— filtro colección —</option>
                   {collections.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.is_project ? "🎬 " : ""}
+                      {c.is_project ? "Proyecto: " : ""}
                       {c.name} ({c.item_count})
                     </option>
                   ))}
@@ -1108,10 +1147,10 @@ export default function HomePage({
               {selectedCol && !inTrash && (
                 <>
                   <a className="chip" href={exportUrl(selectedCol.id, "txt")} download aria-label="Exportar lista txt">
-                    ⬇ .txt
+                    txt
                   </a>
                   <a className="chip" href={exportUrl(selectedCol.id, "csv")} download aria-label="Exportar lista csv">
-                    ⬇ .csv
+                    csv
                   </a>
                 </>
               )}
@@ -1130,7 +1169,7 @@ export default function HomePage({
                 <span className="snav-label inline">Tags</span>
                 {activeTag && (
                   <button className="chip active" onClick={() => setActiveTag(null)} aria-label="Quitar filtro">
-                    ✕ {activeTag}
+                    <X width={12} height={12} strokeWidth={1.5} aria-hidden /> {activeTag}
                   </button>
                 )}
                 {tagChips
@@ -1147,17 +1186,17 @@ export default function HomePage({
 
             {suggestions && (
               <div className="sugg-bar">
-                <span className="snav-label inline">🤖 Sugerencias para «{suggestions.title}»</span>
+                <span className="snav-label inline">Sugerencias para «{suggestions.title}»</span>
                 {suggestions.suggestions.map((t) => (
                   <button key={t} className="chip" onClick={() => applySuggestion(t)} title="Aplicar este tag">
-                    + {t}
+                    <Plus width={12} height={12} strokeWidth={1.5} aria-hidden /> {t}
                   </button>
                 ))}
                 <button className="chip active" onClick={applyAllSuggestions}>
-                  ✓ aplicar todas
+                  <Check width={12} height={12} strokeWidth={1.5} aria-hidden /> aplicar todas
                 </button>
-                <button className="ghost" onClick={() => setSuggestions(null)}>
-                  ✕
+                <button className="ghost icon-only" onClick={() => setSuggestions(null)} aria-label="Cerrar sugerencias">
+                  <X width={15} height={15} strokeWidth={1.5} aria-hidden />
                 </button>
               </div>
             )}
@@ -1173,8 +1212,8 @@ export default function HomePage({
                       onChange={(e) => setBulkTagsText(e.target.value)}
                       aria-label="Tags para el lote"
                     />
-                    <button className="chip" disabled={bulkBusy} onClick={() => runBulk("add_tag")}>＋ tags</button>
-                    <button className="chip" disabled={bulkBusy} onClick={() => runBulk("remove_tag")}>－ tags</button>
+                    <button className="chip" disabled={bulkBusy} onClick={() => runBulk("add_tag")}><Plus width={12} height={12} strokeWidth={1.5} aria-hidden /> tags</button>
+                    <button className="chip" disabled={bulkBusy} onClick={() => runBulk("remove_tag")}><Minus width={12} height={12} strokeWidth={1.5} aria-hidden /> tags</button>
                     <select
                       aria-label="Colección destino del lote"
                       value={bulkColId}
@@ -1186,9 +1225,9 @@ export default function HomePage({
                       ))}
                     </select>
                     <button className="chip" disabled={bulkBusy || !bulkColId} onClick={() => runBulk("add_to_collection")}>
-                      → añadir
+                      <ArrowRight width={12} height={12} strokeWidth={1.5} aria-hidden /> añadir
                     </button>
-                    <button className="chip" disabled={bulkBusy} onClick={() => runBulk("set_visibility")}>👥 team</button>
+                    <button className="chip" disabled={bulkBusy} onClick={() => runBulk("set_visibility")}><Users width={12} height={12} strokeWidth={1.5} aria-hidden /> equipo</button>
                     <input
                       className="rename-input"
                       placeholder="renombrar: meme-{date}-{n}"
@@ -1202,15 +1241,15 @@ export default function HomePage({
                       onClick={() => runBulk("rename")}
                       title="Renombra con el patrón ({n}=orden, {date}=hoy, {title}=nombre actual)"
                     >
-                      ✏️ renombrar
+                      <Pencil width={12} height={12} strokeWidth={1.5} aria-hidden /> renombrar
                     </button>
-                    <button className="chip danger" disabled={bulkBusy} onClick={() => runBulk("delete")}>🗑 papelera</button>
+                    <button className="chip danger" disabled={bulkBusy} onClick={() => runBulk("delete")}><Trash2 width={12} height={12} strokeWidth={1.5} aria-hidden /> papelera</button>
                   </>
                 )}
                 {inTrash && (
                   <>
-                    <button className="chip" disabled={bulkBusy} onClick={() => runBulk("restore")}>↺ restaurar</button>
-                    <button className="chip danger" disabled={bulkBusy} onClick={() => runBulk("purge")}>🔥 purgar</button>
+                    <button className="chip" disabled={bulkBusy} onClick={() => runBulk("restore")}><Undo2 width={12} height={12} strokeWidth={1.5} aria-hidden /> restaurar</button>
+                    <button className="chip danger" disabled={bulkBusy} onClick={() => runBulk("purge")}><Flame width={12} height={12} strokeWidth={1.5} aria-hidden /> purgar</button>
                   </>
                 )}
                 <button className="ghost" onClick={() => setSelectedIds(new Set())}>cancelar</button>
@@ -1222,14 +1261,14 @@ export default function HomePage({
         {/* ---- contenido principal ---- */}
         {nav === "stats" ? (
           <div className="stats-page">
-            <h2>📊 Estadísticas de tu biblioteca</h2>
+            <h2>Estadísticas</h2>
             {!stats && <p className="loading">Cargando…</p>}
             {stats && (
               <>
                 <div className="stats-cards">
                   {(["image", "video", "audio"] as MediaKind[]).map((k) => (
                     <div className="stat-card" key={k}>
-                      <p className="stat-icon">{KIND_ICON[k]}</p>
+                      <p className="stat-icon">{k === "audio" ? <Music {...ICON_PROPS} /> : k === "image" ? <Image {...ICON_PROPS} /> : <Film {...ICON_PROPS} />}</p>
                       <strong>{stats.by_kind[k]?.count ?? 0}</strong>
                       <span className="media-meta">
                         {fmtSize(stats.by_kind[k]?.size ?? 0)}
@@ -1237,7 +1276,7 @@ export default function HomePage({
                     </div>
                   ))}
                   <div className="stat-card">
-                    <p className="stat-icon">🗑</p>
+                    <p className="stat-icon"><Trash2 {...ICON_PROPS} /></p>
                     <strong>{stats.trash_count}</strong>
                     <span className="media-meta">papelera</span>
                   </div>
@@ -1252,17 +1291,21 @@ export default function HomePage({
                 </div>
                 <p className="snav-label">Subidas por mes</p>
                 <div className="months-bars">
-                  {stats.months.map((m) => {
-                    const max = Math.max(...stats.months.map((x) => x.count), 1);
-                    return (
-                      <div className="month-col" key={m.month}>
-                        <div className="bar" style={{ height: `${(m.count / max) * 100}%` }} title={`${m.count} subida(s)`}>
-                          <span>{m.count}</span>
-                        </div>
-                        <p className="media-meta">{m.month.slice(5)}</p>
+                {(() => {
+                  const max = Math.max(...stats.months.map((x) => x.count), 1);
+                  return stats.months.map((m) => (
+                    <div className="month-col" key={m.month}>
+                      <div
+                        className={`bar${m.count > 0 && m.count === max ? " peak" : ""}`}
+                        style={{ height: `${(m.count / max) * 100}%` }}
+                        title={`${m.count} subida(s)`}
+                      >
+                        <span>{m.count}</span>
                       </div>
-                    );
-                  })}
+                      <p className="media-meta">{m.month.slice(5)}</p>
+                    </div>
+                  ));
+                })()}
                   {stats.months.length === 0 && <span className="muted">sin actividad</span>}
                 </div>
               </>
@@ -1271,25 +1314,25 @@ export default function HomePage({
         ) : nav === "collections" ? (
           <div className="collections-page">
             <h2>Colecciones y ediciones</h2>
-            <p className="sub">📚 colección = agrupación · 🎬 proyecto de edición (exportable a .txt/.csv)</p>
+            <p className="sub">Colección = agrupación · Proyecto de edición (exportable a .txt/.csv)</p>
             <button className="primary" onClick={handleCreateCollection}>＋ Nueva colección</button>
             <div className="collections-list">
               {collections.map((c) => (
                 <div className="col-row" key={c.id}>
                   <span className="col-name">
-                    {c.is_project ? "🎬" : "📚"} {c.name}
+                    {c.is_project ? <Clapperboard width={15} height={15} strokeWidth={1.5} aria-hidden /> : <FolderOpen width={15} height={15} strokeWidth={1.5} aria-hidden />} {c.name}
                   </span>
                   <span className="muted">{c.item_count} recurso(s)</span>
                   <span className="spacer" />
-                  <a className="chip" href={exportUrl(c.id, "txt")} download title="Exportar .txt">⬇ txt</a>
-                  <a className="chip" href={exportUrl(c.id, "csv")} download title="Exportar .csv">⬇ csv</a>
-                  <a className="chip" href={exportZipUrl(c.id)} download title="Descargar ZIP con los ficheros">📦 zip</a>
+                  <a className="chip" href={exportUrl(c.id, "txt")} download title="Exportar .txt"><Download width={12} height={12} strokeWidth={1.5} aria-hidden /> txt</a>
+                  <a className="chip" href={exportUrl(c.id, "csv")} download title="Exportar .csv"><Download width={12} height={12} strokeWidth={1.5} aria-hidden /> csv</a>
+                  <a className="chip" href={exportZipUrl(c.id)} download title="Descargar ZIP con los ficheros"><Download width={12} height={12} strokeWidth={1.5} aria-hidden /> zip</a>
                   <button
                     className="chip"
                     onClick={() => createShareLink(c)}
                     title="Crear/rota el enlace público (sin login, revocable)"
                   >
-                    🔗 compartir
+                    <Link2 width={12} height={12} strokeWidth={1.5} aria-hidden /> compartir
                   </button>
                   <button
                     className="chip"
@@ -1299,7 +1342,7 @@ export default function HomePage({
                     }}
                     title="Revocar el enlace compartido"
                   >
-                    🚫 revocar
+                    <X width={12} height={12} strokeWidth={1.5} aria-hidden /> revocar
                   </button>
                   <button
                     className="chip"
@@ -1318,8 +1361,9 @@ export default function HomePage({
                       if (selectedCol?.id === c.id) setSelectedCol(null);
                       await loadCollections();
                     }}
+                    title="Borrar colección"
                   >
-                    🗑
+                    <Trash2 width={12} height={12} strokeWidth={1.5} aria-hidden />
                   </button>
                 </div>
               ))}
@@ -1327,13 +1371,13 @@ export default function HomePage({
             {shareLinkFor && (
               <div className="share-result">
                 <p className="dupe-head">
-                  🔗 Enlace de «{shareLinkFor.name}» copiable (visitable sin login):
+                  Enlace de «{shareLinkFor.name}» — visitable sin login:
                 </p>
                 <div className="row">
                   <input readOnly value={shareLinkFor.link} aria-label="Enlace compartido" onClick={(e) => (e.target as HTMLInputElement).select()} />
                   <button
                     className="primary"
-                    onClick={() => void navigator.clipboard?.writeText(shareLinkFor.link).then(() => toast("🔗 enlace copiado"))}
+                    onClick={() => void navigator.clipboard?.writeText(shareLinkFor.link).then(() => toast("Enlace copiado"))}
                   >
                     Copiar
                   </button>
@@ -1402,7 +1446,7 @@ export default function HomePage({
                         <th>Título</th>
                         <th>Tipo</th>
                         <th>Tags</th>
-                        <th>★</th>
+                        <th>Valoración</th>
                         <th>Tamaño</th>
                         <th>Duración</th>
                         <th>Acciones</th>
@@ -1449,7 +1493,7 @@ export default function HomePage({
         aria-label="Importar recurso"
         title="Importar recurso"
       >
-        ⇪
+        <Upload aria-hidden />
       </button>
 
       {/* ==================== OVERLAYS ==================== */}
@@ -1464,7 +1508,7 @@ export default function HomePage({
       {helpOpen && (
         <div className="overlay" onClick={() => setHelpOpen(false)}>
           <div className="card help-card" onClick={(e) => e.stopPropagation()}>
-            <h2>⌨️ Atajos</h2>
+            <h2>Atajos de teclado</h2>
             <dl className="help-list">
               <div><dt>/</dt><dd>Buscar</dd></div>
               <div><dt>Ctrl+V</dt><dd>Subir lo que tengas copiado (sin duplicar)</dd></div>
@@ -1491,17 +1535,17 @@ export default function HomePage({
             if (next) setDetail(next);
           }}
           onTrimCreated={(frag: MediaItem) => {
-            toast(`✂ fragmento creado: ${frag.title}`);
+            toast(`Fragmento creado: ${frag.title}`);
             Promise.all([loadItems(0, true), loadTags(), loadCollections()]);
           }}
           onCreated={(frag: MediaItem) => {
-            toast(`🎧 audio extraído: ${frag.title} — ábrelo y recorta tu SFX con I/O`);
+            toast(`Audio extraído: ${frag.title} — ábrelo y recorta tu SFX con I/O`);
             Promise.all([loadItems(0, true), loadTags(), loadCollections()]);
           }}
           onCompressQueued={(itemId: number) => trackJob(itemId)}
           onSplitCreated={(frags: MediaItem[]) => {
             if (frags.length > 0) {
-              toast(`✂ separado por silencios: ${frags.length} parte(s) nueva(s)`);
+              toast(`Separado por silencios: ${frags.length} parte(s) nueva(s)`);
               Promise.all([loadItems(0, true), loadTags(), loadCollections()]);
             }
           }}
@@ -1539,7 +1583,7 @@ export default function HomePage({
             </form>
 
             <div className="detail-section gemini-section">
-              <p className="snav-label">🌐 Servidor (backend)</p>
+              <p className="snav-label">Servidor (backend)</p>
               <p className="sub">
                 Dirección del backend en uso: <code>{apiBase}</code>. Cámbiala
                 para apuntar a otra máquina (ej. <code>http://192.168.1.10:8000</code>).
@@ -1555,7 +1599,7 @@ export default function HomePage({
               />
               <div className="row">
                 <button className="primary" onClick={saveApiBase} title="Guarda y reconecta al momento">
-                  {apiSaved ? "Guardado ✓" : "Guardar y reconectar"}
+                  {apiSaved ? "Guardado" : "Guardar y reconectar"}
                 </button>
                 {getApiBase() !== apiBase && (
                   <button
@@ -1575,7 +1619,7 @@ export default function HomePage({
             </div>
 
             <div className="detail-section gemini-section">
-              <p className="snav-label">🤖 Auto-tag con IA — llave de Gemini</p>
+              <p className="snav-label">Auto-tag con IA (Gemini)</p>
               {geminiStatus?.set ? (
                 <p className="sub">
                   Configurada {geminiStatus.source === "app" ? "desde la app" : "en .env"} ({geminiStatus.tail})
@@ -1650,7 +1694,7 @@ export default function HomePage({
                   }
                 }}
               />
-              <span className="fp-icon" aria-hidden>⇪</span>
+              <span className="fp-icon" aria-hidden><Upload /></span>
               <span className="fp-text">
                 {selectedFiles.length === 0 ? "Toca para elegir archivos" : "Toca para cambiar los archivos"}
               </span>
@@ -1664,7 +1708,7 @@ export default function HomePage({
                 <span className="fc-size">{fmtSize(f.size)}</span>
                 <button
                   type="button"
-                  className="ghost fc-x"
+                  className="fc-x"
                   disabled={uploading}
                   onClick={() => {
                     const next = selectedFiles.filter((_, i2) => i2 !== i);
@@ -1676,7 +1720,7 @@ export default function HomePage({
                   }}
                   aria-label={`Quitar ${f.name}`}
                 >
-                  ✕
+                  <X width={14} height={14} strokeWidth={1.5} aria-hidden />
                 </button>
               </div>
             ))}
@@ -1848,13 +1892,13 @@ export default function HomePage({
                   onClick={() => purgeAllButFirst(g)}
                   aria-label="Conservar primero y purgar copias"
                 >
-                  🗑 Conservar el más viejo y purgar {g.length - 1} copia(s)
+                  <Trash2 width={15} height={15} strokeWidth={1.5} aria-hidden /> Conservar el más viejo y purgar {g.length - 1} copia(s)
                 </button>
               </div>
             ))}
             {similar.length > 0 && (
               <>
-                <h2>👁 Muy parecidas (visual)</h2>
+                <h2>Muy parecidas (visual)</h2>
                 <p className="sub">
                   Mismo look con bytes distintos (re-descargas, re-saves, compresiones).
                   Revísalas antes de borrar: el parecido no garantiza que sobren.
@@ -1889,9 +1933,7 @@ function Thumb({ item, className }: { item: MediaItem; className?: string }) {
   return item.has_thumb ? (
     <img src={mediaUrl(item.id, "thumb")} alt={item.title} className={className} loading="lazy" decoding="async" />
   ) : (
-    <span className="media-icon" role="img">
-      {KIND_ICON[item.kind]}
-    </span>
+    <KindIcon kind={item.kind} />
   );
 }
 
@@ -1917,7 +1959,13 @@ function Stars({
           aria-label={`Valorar ${s} estrella${s > 1 ? "s" : ""}`}
           title={onRate ? `Valorar ${s}` : `${rating} estrellas`}
         >
-          ★
+          <Star
+            width={13}
+            height={13}
+            strokeWidth={1.5}
+            aria-hidden
+            fill={s <= rating ? "currentColor" : "none"}
+          />
         </button>
       ))}
     </span>
@@ -1965,7 +2013,11 @@ function GridCard({
       <label className="pick-row">
         <input type="checkbox" checked={selected} onChange={onToggleSelect} aria-label={`Seleccionar ${item.title}`} />
         <strong className="media-title">{item.title}</strong>
-        {item.visibility === "team" && <span className="mini-chip">👥</span>}
+        {item.visibility === "team" && (
+          <span className="mini-chip" aria-label="Del equipo">
+            <Users width={11} height={11} strokeWidth={1.5} aria-hidden />
+          </span>
+        )}
       </label>
       <div className="media-info">
         {!trash && onTagClick && (
@@ -1991,13 +2043,13 @@ function GridCard({
       </div>
       <div className="media-actions">
         {trash && onRestore && (
-          <button className="ghost" onClick={onRestore} aria-label={`Restaurar ${item.title}`} title="Restaurar">↺</button>
+          <button className="ghost" onClick={onRestore} aria-label={`Restaurar ${item.title}`} title="Restaurar"><Undo2 width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
         )}
         {onRemoveFromCol && activeColId && (
-          <button className="ghost" onClick={onRemoveFromCol} aria-label={`Quitar ${item.title} de la colección`} title="Quitar de la colección">－</button>
+          <button className="ghost" onClick={onRemoveFromCol} aria-label={`Quitar ${item.title} de la colección`} title="Quitar de la colección"><Minus width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
         )}
         {!trash && hasCollections && onAddToCollection && (
-          <button className="ghost" onClick={onAddToCollection} aria-label={`Agregar ${item.title} a una colección`} title="Agregar a una colección">＋</button>
+          <button className="ghost" onClick={onAddToCollection} aria-label={`Agregar ${item.title} a una colección`} title="Agregar a una colección"><FolderPlus width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
         )}
         <a
           className="ghost action-link"
@@ -2006,16 +2058,16 @@ function GridCard({
           aria-label={`Descargar ${item.title}`}
           title={`Descargar (${item.filename})`}
         >
-          ⬇
+          <Download width={15} height={15} strokeWidth={1.5} aria-hidden />
         </a>
         {!trash && onEdit && (
-          <button className="ghost" onClick={onEdit} aria-label={`Editar ${item.title}`} title="Editar">✏️</button>
+          <button className="ghost" onClick={onEdit} aria-label={`Editar ${item.title}`} title="Editar"><Pencil width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
         )}
         {!trash && onDelete && (
-          <button className="ghost danger" onClick={onDelete} aria-label={`Eliminar ${item.title}`} title="A la papelera">🗑</button>
+          <button className="ghost danger" onClick={onDelete} aria-label={`Eliminar ${item.title}`} title="A la papelera"><Trash2 width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
         )}
         {trash && onPurge && (
-          <button className="ghost danger" onClick={onPurge} aria-label={`Purgar ${item.title}`} title="Borrar definitivo">🔥</button>
+          <button className="ghost danger" onClick={onPurge} aria-label={`Purgar ${item.title}`} title="Borrar definitivo"><Flame width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
         )}
       </div>
     </article>
@@ -2060,22 +2112,22 @@ function ListRow({
           {item.title}
         </button>
       </td>
-      <td>{KIND_ICON[item.kind]}</td>
+      <td>{item.kind === "audio" ? <Music {...ICON_PROPS} /> : item.kind === "image" ? <Image {...ICON_PROPS} /> : <Film {...ICON_PROPS} />}</td>
       <td className="muted">{item.tags.join(", ")}</td>
-      <td>{onRate ? <Stars rating={item.rating} onRate={(s) => onRate(s)} /> : "★".repeat(item.rating)}</td>
+      <td>{onRate ? <Stars rating={item.rating} onRate={(s) => onRate(s)} /> : <Stars rating={item.rating} />}</td>
       <td>{fmtSize(item.size)}</td>
       <td>{fmtDuration(item.duration_s)}</td>
       <td className="row-actions">
         {inTrash && onRestore && (
-          <button className="ghost" onClick={onRestore} title="Restaurar">↺</button>
+          <button className="ghost" onClick={onRestore} title="Restaurar"><Undo2 width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
         )}
         {inTrash && onPurge && (
-          <button className="ghost danger" onClick={onPurge} title="Purgar">🔥</button>
+          <button className="ghost danger" onClick={onPurge} title="Purgar"><Flame width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
         )}
         {!inTrash && (
           <>
             {onAddToCollection && (
-              <button className="ghost" onClick={onAddToCollection} title="Agregar a colección">＋</button>
+              <button className="ghost" onClick={onAddToCollection} title="Agregar a colección"><FolderPlus width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
             )}
             <a
               className="ghost action-link"
@@ -2084,13 +2136,13 @@ function ListRow({
               title="Descargar"
               aria-label={`Descargar ${item.title}`}
             >
-              ⬇
+              <Download width={15} height={15} strokeWidth={1.5} aria-hidden />
             </a>
             {onEdit && (
-              <button className="ghost" onClick={onEdit} title="Editar">✏️</button>
+              <button className="ghost" onClick={onEdit} title="Editar"><Pencil width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
             )}
             {onDelete && (
-              <button className="ghost danger" onClick={onDelete} title="A la papelera">🗑</button>
+              <button className="ghost danger" onClick={onDelete} title="A la papelera"><Trash2 width={15} height={15} strokeWidth={1.5} aria-hidden /></button>
             )}
           </>
         )}

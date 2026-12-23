@@ -61,7 +61,7 @@ export default function AdminPanel({ me, onClose }: { me: User; onClose: () => v
 
   return (
     <main className="card admin-card" onClick={(e) => e.stopPropagation()}>
-      <h2>🛡 Administración</h2>
+      <h2>Administración</h2>
       <p className="sub">Gestión de la instalación para {me.email}</p>
 
       <div className="admin-stat-row">
@@ -78,7 +78,7 @@ export default function AdminPanel({ me, onClose }: { me: User; onClose: () => v
           onClick={toggleRegistration}
           title="Permite o bloquea crear cuentas nuevas desde la pantalla de login"
         >
-          {regOpen ? "🔓 Registro: abierto" : "🔒 Registro: cerrado"} — cambiar
+          {regOpen ? "Registro: abierto" : "Registro: cerrado"} — cambiar
         </button>
       </div>
       {msg && <p className="ok">{msg}</p>}
