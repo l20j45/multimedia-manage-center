@@ -39,3 +39,4 @@ Thumbs.db
 # deploy/ — secretos y build de la web (solo configs al repo)
 deploy/backend.env
 deploy/www/
+unslop/
