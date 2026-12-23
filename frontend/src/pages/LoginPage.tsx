@@ -236,6 +236,14 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: User) => 
         <button className="link" type="button" onClick={() => setServerOpen((open) => !open)}>
           {serverOpen ? "Ocultar servidor" : "Usar otra instancia (cambiar servidor)"}
         </button>
+        <a
+          className="link"
+          href="/app.apk"
+          download="biblioteca-recursos-multimedia.apk"
+          title="Instalador Android (APK firmada)"
+        >
+          Descargar app Android (APK)
+        </a>
       </main>
     </div>
   );
