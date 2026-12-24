@@ -77,12 +77,11 @@ echo ""
 echo "Recuerda: keystore + contraseñas viven en el .env RAÍZ (TAURI_ANDROID_*)."
 echo "Compila la APK firmada con:  cd frontend && pnpm tauri android build --apk"
 
-# 4) nombre del launcher: corto y sin comillas literales
-#    (tauri android init regenera strings.xml con el productName largo y entre
-#     comillas — el launcher lo corta mal; lo fijamos a la marca corta)
+# 4) nombre del launcher: una palabra (tauri android init regenera strings.xml
+#    con el productName largo y entre comillas — el launcher lo corta mal)
 STRINGS=frontend/src-tauri/gen/android/app/src/main/res/values/strings.xml
 if [ -f "$STRINGS" ]; then
-  perl -pi -e 's{<string name="app_name">.*?</string>}{<string name="app_name">Biblioteca MM</string>};
-               s{<string name="main_activity_title">.*?</string>}{<string name="main_activity_title">Biblioteca MM</string>}' "$STRINGS"
-  echo "Nombre del launcher fijado a: Biblioteca MM"
+  perl -pi -e 's{<string name="app_name">.*?</string>}{<string name="app_name">Acervo</string>};
+               s{<string name="main_activity_title">.*?</string>}{<string name="main_activity_title">Acervo</string>}' "$STRINGS"
+  echo "Nombre del launcher fijado a: Acervo"
 fi

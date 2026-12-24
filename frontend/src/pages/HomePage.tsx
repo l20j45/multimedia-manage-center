@@ -933,7 +933,7 @@ export default function HomePage({
           <span className="brand-mark" aria-hidden>
             <Clapperboard />
           </span>
-          <span>Biblioteca <b>MM</b></span>
+          <span>Acervo</span>
           <button
             className="brand-close"
             onClick={() => setMenuOpen(false)}

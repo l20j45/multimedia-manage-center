@@ -96,7 +96,7 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: User) => 
       <section className="auth-hero" aria-hidden>
         <span className="brand-mark" aria-hidden><Clapperboard /></span>
         <h1>
-          Biblioteca <b>MM</b>
+          Acervo
         </h1>
         <p className="auth-hero-sub">
           Tu sala de edición en la nube: audio, imágenes y vídeo con equipo.
