@@ -72,6 +72,7 @@ import {
 import DetailPanel from "./DetailPanel";
 import AdminPanel from "./AdminPanel";
 import TeamsPanel from "./TeamsPanel";
+import { checkForUpdate } from "../lib/updater";
 
 type NavKey = "all" | MediaKind | "trash" | "collections" | "stats";
 
@@ -261,6 +262,17 @@ export default function HomePage({
   // Servidor (dirección del backend): clave para APK / oficina
   const [apiBase, setApiBaseState] = useState(getApiBase());
   const [apiSaved, setApiSaved] = useState(false);
+
+  // Aviso de actualización de la APK (compara contra /app-version.txt de la web)
+  const [updateVersion, setUpdateVersion] = useState<string | null>(null);
+  useEffect(() => {
+    if (!window.matchMedia?.("(pointer: coarse)")?.matches) return; // solo táctiles (teléfono/tablet)
+    checkForUpdate()
+      .then((remote) => {
+        if (remote && localStorage.getItem("update-dismissed") !== remote) setUpdateVersion(remote);
+      })
+      .catch(() => {});
+  }, []);
 
   function saveApiBase() {
     setApiSaved(false);
@@ -1095,6 +1107,27 @@ export default function HomePage({
             <span className="btn-text">Importar</span>
           </button>
         </div>
+
+        {updateVersion && (
+          <div className="update-bar">
+            <span>Actualización disponible: v{updateVersion}</span>
+            <span className="spacer" />
+            <a className="chip active" href={`${getApiBase()}/app.apk`} download="acervo.apk">
+              Descargar
+            </a>
+            <button
+              className="ghost icon-only"
+              onClick={() => {
+                localStorage.setItem("update-dismissed", updateVersion);
+                setUpdateVersion(null);
+              }}
+              aria-label="Omitir esta actualización"
+              title="Omitir hasta la próxima versión"
+            >
+              <X width={15} height={15} strokeWidth={1.5} aria-hidden />
+            </button>
+          </div>
+        )}
 
         {/* ---- toolbars (solo en vistas de biblioteca) ---- */}
         {nav !== "collections" && (
