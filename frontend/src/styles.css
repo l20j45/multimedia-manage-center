@@ -1365,6 +1365,10 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
   .topbar-main .primary { padding: 8px var(--spacing-md); }
   .topbar-main .primary .btn-text { display: none; }
 
+  /* edge-to-edge: respeta el notch de arriba (status bar) */
+  .topbar-main { padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
+  .sidebar { padding-top: calc(var(--spacing-md) + env(safe-area-inset-top, 0px)); }
+
   .overlay { align-items: flex-end; padding: var(--spacing-xs) 0 0; }
   .overlay .card {
     width: min(100vw, 640px) !important;
