@@ -1142,8 +1142,8 @@ export default function HomePage({
                   setDirection(d as "asc" | "desc");
                 }}
               >
-                <option value="created:desc">＋ Nuevos primero</option>
-                <option value="created:asc">－ Viejos primero</option>
+                <option value="created:desc">Nuevos primero</option>
+                <option value="created:asc">Viejos primero</option>
                 <option value="title:asc">A → Z</option>
                 <option value="title:desc">Z → A</option>
                 <option value="size:desc">Pesados primero</option>

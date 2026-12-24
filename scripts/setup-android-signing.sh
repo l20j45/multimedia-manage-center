@@ -85,3 +85,39 @@ if [ -f "$STRINGS" ]; then
                s{<string name="main_activity_title">.*?</string>}{<string name="main_activity_title">Acervo</string>}' "$STRINGS"
   echo "Nombre del launcher fijado a: Acervo"
 fi
+
+# 5) MainActivity: insets nativos (el WebView Android no soporta env() de CSS)
+MAINKT=frontend/src-tauri/gen/android/app/src/main/java/com/biblioteca_recursos_multimedia/app/MainActivity.kt
+if [ -f "$MAINKT" ]; then
+  cat > "$MAINKT" <<'KOTLIN'
+package com.biblioteca_recursos_multimedia.app
+
+import android.graphics.Color
+import android.os.Bundle
+import android.view.View
+import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+
+class MainActivity : TauriActivity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge()
+    super.onCreate(savedInstanceState)
+    // Edge-to-edge: la web dibuja bajo la status bar. Android NO reporta
+    // env(safe-area-inset-*) al WebView (es cosa de iOS), así que aplicamos el
+    // inset como padding al contenedor raíz y pintamos ese hueco con el canvas
+    // de la app (#101012) para que quede continuo.
+    val root = findViewById<View>(android.R.id.content)
+    root.setBackgroundColor(Color.parseColor("#101012"))
+    ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+      val bars = insets.getInsets(
+        WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
+      )
+      v.setPadding(bars.left, bars.top, bars.right, 0)
+      WindowInsetsCompat.CONSUMED
+    }
+  }
+}
+KOTLIN
+  echo "MainActivity con insets nativos aplicado"
+fi
