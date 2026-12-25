@@ -24,16 +24,24 @@ export function isNewerVersion(remote: string, current: string): boolean {
   return false;
 }
 
-/** Lee /app-version.txt junto al backend. null = sin info (sin red, 404, etc.). */
+/** Lee /app-version.txt de la web. Prueba el backend en uso y, si es el API
+ *  directo (:4010), también el nginx de la web (:4011). null = sin info. */
 export async function fetchRemoteVersion(): Promise<string | null> {
-  try {
-    const res = await fetch(`${getApiBase()}/app-version.txt?_=${Date.now()}`);
-    if (!res.ok) return null;
-    const txt = (await res.text()).trim();
-    return /^v?\d+(\.\d+){0,2}$/.test(txt) ? txt : null;
-  } catch {
-    return null;
+  const base = getApiBase();
+  const bases = [base];
+  const alt = base.replace(":4010", ":4011");
+  if (alt !== base) bases.push(alt);
+  for (const candidate of bases) {
+    try {
+      const res = await fetch(`${candidate}/app-version.txt?_=${Date.now()}`);
+      if (!res.ok) continue;
+      const txt = (await res.text()).trim();
+      if (/^v?\d+(\.\d+){0,2}$/.test(txt)) return txt;
+    } catch {
+      /* siguiente origen */
+    }
   }
+  return null;
 }
 
 /** Versión publicada si es mayor que la instalada; null si no hay nada que avisar. */
