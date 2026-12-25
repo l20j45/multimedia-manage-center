@@ -6,6 +6,12 @@ import "@fontsource/instrument-serif";
 import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
 
+// Android (APK): el WebView no soporta env(safe-area-inset-*) de CSS — reservamos
+// un margen fijo arriba para la status bar/notch, independiente del fix nativo.
+if (/Android/.test(navigator.userAgent) && "__TAURI_INTERNALS__" in window) {
+  document.documentElement.classList.add("android-app");
+}
+
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <App />
