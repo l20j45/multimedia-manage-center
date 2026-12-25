@@ -86,38 +86,43 @@ if [ -f "$STRINGS" ]; then
   echo "Nombre del launcher fijado a: Acervo"
 fi
 
-# 5) MainActivity: insets nativos (el WebView Android no soporta env() de CSS)
+# 5) MainActivity + temas: SIN edge-to-edge (el sistema baja el contenido bajo
+#    la status bar solo; Android WebView no soporta env() de CSS)
 MAINKT=frontend/src-tauri/gen/android/app/src/main/java/com/biblioteca_recursos_multimedia/app/MainActivity.kt
 if [ -f "$MAINKT" ]; then
   cat > "$MAINKT" <<'KOTLIN'
 package com.biblioteca_recursos_multimedia.app
 
-import android.graphics.Color
 import android.os.Bundle
-import android.view.View
-import androidx.activity.enableEdgeToEdge
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
-    enableEdgeToEdge()
+    // SIN edge-to-edge: el sistema baja el contenido debajo de la status bar
+    // por su cuenta (cero solapamiento en cualquier equipo). La status bar se
+    // pinta del color del canvas en themes.xml (#101012, íconos claros).
     super.onCreate(savedInstanceState)
-    // Edge-to-edge: la web dibuja bajo la status bar. Android NO reporta
-    // env(safe-area-inset-*) al WebView (es cosa de iOS), así que aplicamos el
-    // inset como padding al contenedor raíz y pintamos ese hueco con el canvas
-    // de la app (#101012) para que quede continuo.
-    val root = findViewById<View>(android.R.id.content)
-    root.setBackgroundColor(Color.parseColor("#101012"))
-    ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
-      val bars = insets.getInsets(
-        WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
-      )
-      v.setPadding(bars.left, bars.top, bars.right, 0)
-      WindowInsetsCompat.CONSUMED
-    }
   }
 }
 KOTLIN
-  echo "MainActivity con insets nativos aplicado"
+  echo "MainActivity sin edge-to-edge aplicado"
 fi
+for THEMES in \
+  frontend/src-tauri/gen/android/app/src/main/res/values/themes.xml \
+  frontend/src-tauri/gen/android/app/src/main/res/values-night/themes.xml; do
+  if [ -f "$THEMES" ]; then
+    cat > "$THEMES" <<'XML'
+<resources>
+    <!-- Base application theme. -->
+    <style name="Theme.biblioteca_recursos_multimedia" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Canvas de la app también en la status/nav bar: sin solapamiento y
+             sin flash blanco al arrancar. -->
+        <item name="android:statusBarColor">#101012</item>
+        <item name="android:navigationBarColor">#101012</item>
+        <item name="android:windowBackground">#101012</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
+XML
+  fi
+done
+echo "Temas con canvas #101012 aplicados"
